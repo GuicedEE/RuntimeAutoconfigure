@@ -1,9 +1,7 @@
 package com.guicedee.runtime.autoconfigure.implementations;
 
-import com.guicedee.client.utils.ClassLoading;
 
 import com.guicedee.client.Environment;
-import com.guicedee.client.IGuiceContext;
 import com.guicedee.client.services.lifecycle.IGuicePreStartup;
 import com.guicedee.runtime.autoconfigure.AwsAppRunner;
 import com.guicedee.runtime.autoconfigure.AwsEcs;
@@ -23,9 +21,6 @@ import com.guicedee.runtime.autoconfigure.Railway;
 import com.guicedee.runtime.autoconfigure.Render;
 import com.guicedee.runtime.autoconfigure.RuntimeEnvironment;
 import com.guicedee.runtime.autoconfigure.RuntimeEnvironmentProvider;
-import io.github.classgraph.ClassInfo;
-import io.github.classgraph.PackageInfo;
-import io.github.classgraph.ScanResult;
 import io.vertx.core.Future;
 import lombok.Getter;
 import lombok.extern.log4j.Log4j2;
@@ -159,16 +154,16 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
      * </ol>
      */
     private CloudProvider scanForTargetProvider() {
+        PlatformAnnotationDefaults.configure(null);
+        resolvedOptions = null;
         try {
-            ScanResult scanResult = IGuiceContext.instance().getScanResult();
-            if (scanResult == null) return null;
+            resolvedOptions = com.guicedee.client.utils.Discovery.singleAnnotation(CloudRuntimeOptions.class).orElse(null);
 
             // Check for platform-specific annotations first
-            CloudProvider platformTarget = scanPlatformAnnotations(scanResult);
+            CloudProvider platformTarget = scanPlatformAnnotations();
             if (platformTarget != null) return platformTarget;
 
             // Fall back to @CloudRuntimeOptions
-            resolvedOptions = scanCloudRuntimeOptions(scanResult);
             if (resolvedOptions != null) {
                 return resolvedOptions.preferredProvider();
             }
@@ -182,7 +177,7 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
     /**
      * Scans for platform-specific annotations and returns the corresponding provider.
      */
-    private CloudProvider scanPlatformAnnotations(ScanResult scanResult) {
+    private CloudProvider scanPlatformAnnotations() {
         // Map each annotation to its provider
         record AnnotationMapping(Class<? extends Annotation> annotationType, CloudProvider provider) {}
 
@@ -204,56 +199,10 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
         );
 
         for (var mapping : mappings) {
-            // Check packages
-            for (PackageInfo packageInfo : scanResult.getPackageInfo()) {
-                if (packageInfo.getDirectAnnotationInfo(mapping.annotationType.getName()) != null) {
-                    log.debug("📋 Found @{} on package '{}'", mapping.annotationType.getSimpleName(), packageInfo.getName());
-                    return mapping.provider;
-                }
-            }
-            // Check classes
-            var classesWithAnnotation = scanResult.getClassesWithAnnotation(mapping.annotationType);
-            for (ClassInfo classInfo : classesWithAnnotation) {
-                if (classInfo.getName().endsWith(".package-info")) continue;
-                log.debug("📋 Found @{} on class '{}'", mapping.annotationType.getSimpleName(), classInfo.getName());
+            var annotation = com.guicedee.client.utils.Discovery.singleAnnotation(mapping.annotationType).orElse(null);
+            if (annotation != null) {
+                PlatformAnnotationDefaults.configure(annotation);
                 return mapping.provider;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * Scans for @CloudRuntimeOptions annotation on packages or classes.
-     */
-    private CloudRuntimeOptions scanCloudRuntimeOptions(ScanResult scanResult) {
-        for (PackageInfo packageInfo : scanResult.getPackageInfo()) {
-            var annotationInfo = packageInfo.getDirectAnnotationInfo(CloudRuntimeOptions.class.getName());
-            if (annotationInfo != null) {
-                try {
-                    Class<?> packageInfoClass = Class.forName(packageInfo.getName() + ".package-info");
-                    CloudRuntimeOptions annotation = packageInfoClass.getAnnotation(CloudRuntimeOptions.class);
-                    if (annotation != null) {
-                        log.debug("📋 Found @CloudRuntimeOptions on package '{}'", packageInfo.getName());
-                        return annotation;
-                    }
-                } catch (ClassNotFoundException e) {
-                    log.debug("Could not load package-info for {}", packageInfo.getName());
-                }
-            }
-        }
-
-        var classesWithAnnotation = scanResult.getClassesWithAnnotation(CloudRuntimeOptions.class);
-        for (var classInfo : classesWithAnnotation) {
-            if (classInfo.getName().endsWith(".package-info")) continue;
-            try {
-                Class<?> clazz = ClassLoading.loadClass(classInfo);
-                CloudRuntimeOptions annotation = clazz.getAnnotation(CloudRuntimeOptions.class);
-                if (annotation != null) {
-                    log.debug("📋 Found @CloudRuntimeOptions on class '{}'", classInfo.getName());
-                    return annotation;
-                }
-            } catch (Exception e) {
-                log.debug("Error loading @CloudRuntimeOptions from {}", classInfo.getName());
             }
         }
         return null;
@@ -263,27 +212,31 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
      * Applies annotation overrides and env var overrides on top of detected values.
      */
     private RuntimeEnvironment applyOverrides(RuntimeEnvironment detected) {
-        String serviceName = Environment.getSystemPropertyOrEnvironment("CLOUD_RUNTIME_SERVICE_NAME",
-                resolvedOptions != null && !resolvedOptions.serviceName().isEmpty()
-                        ? resolvedOptions.serviceName() : detected.serviceName());
+        String serviceName = Environment.getSystemPropertyOrEnvironment(java.util.List.of(
+                "CLOUD_RUNTIME_" + (resolvedOptions == null ? "default" : resolvedOptions.value()).toUpperCase(java.util.Locale.ROOT).replace('.', '_').replace('-', '_') + "_SERVICE_NAME", "CLOUD_RUNTIME_SERVICE_NAME"),
+                resolvedOptions != null ? resolvedOptions.serviceName() : "");
+        if (serviceName.isEmpty()) serviceName = detected.serviceName();
 
-        String hostname = Environment.getSystemPropertyOrEnvironment("CLOUD_RUNTIME_HOSTNAME",
-                resolvedOptions != null && !resolvedOptions.hostname().isEmpty()
-                        ? resolvedOptions.hostname() : detected.hostname());
+        String hostname = Environment.getSystemPropertyOrEnvironment(java.util.List.of(
+                "CLOUD_RUNTIME_" + (resolvedOptions == null ? "default" : resolvedOptions.value()).toUpperCase(java.util.Locale.ROOT).replace('.', '_').replace('-', '_') + "_HOSTNAME", "CLOUD_RUNTIME_HOSTNAME"),
+                resolvedOptions != null ? resolvedOptions.hostname() : "");
+        if (hostname.isEmpty()) hostname = detected.hostname();
 
         int port = envInt("CLOUD_RUNTIME_PORT",
                 resolvedOptions != null && resolvedOptions.port() > 0
                         ? resolvedOptions.port() : detected.port());
 
-        String region = Environment.getSystemPropertyOrEnvironment("CLOUD_RUNTIME_REGION",
-                resolvedOptions != null && !resolvedOptions.region().isEmpty()
-                        ? resolvedOptions.region() : detected.region());
+        String region = Environment.getSystemPropertyOrEnvironment(java.util.List.of(
+                "CLOUD_RUNTIME_" + (resolvedOptions == null ? "default" : resolvedOptions.value()).toUpperCase(java.util.Locale.ROOT).replace('.', '_').replace('-', '_') + "_REGION", "CLOUD_RUNTIME_REGION"),
+                resolvedOptions != null ? resolvedOptions.region() : "");
+        if (region.isEmpty()) region = detected.region();
 
-        if (serviceName.equals(detected.serviceName())
-                && hostname.equals(detected.hostname())
-                && port == detected.port()
-                && region.equals(detected.region())) {
-            return detected; // no overrides applied
+        var extras = new java.util.HashMap<>(detected.extras());
+        if (resolvedOptions != null) {
+            extras.put("configurationName", Environment.resolveAnnotationValue(resolvedOptions.value()));
+            extras.put("healthPath", Environment.getSystemPropertyOrEnvironment(java.util.List.of(
+                    "CLOUD_RUNTIME_" + resolvedOptions.value().toUpperCase(java.util.Locale.ROOT).replace('.', '_').replace('-', '_') + "_HEALTH_PATH",
+                    "CLOUD_RUNTIME_HEALTH_PATH"), resolvedOptions.healthPath()));
         }
 
         return new RuntimeEnvironment(
@@ -296,7 +249,7 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
                 detected.replicaName(),
                 region,
                 detected.zone(),
-                detected.extras()
+                java.util.Map.copyOf(extras)
         );
     }
 

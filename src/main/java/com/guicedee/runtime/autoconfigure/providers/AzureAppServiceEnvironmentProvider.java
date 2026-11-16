@@ -39,7 +39,7 @@ public class AzureAppServiceEnvironmentProvider extends AbstractEnvironmentProvi
         var instanceId = env("WEBSITE_INSTANCE_ID", "");
         var hostname = env("WEBSITE_HOSTNAME", siteName + ".azurewebsites.net");
         var port = envInt("PORT", envInt("WEBSITES_PORT", 8080));
-        var region = env("REGION_NAME", env("WEBSITE_OWNER_NAME", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("REGION_NAME", "WEBSITE_OWNER_NAME"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("REGION_NAME", ""));
 
         boolean isFunction = has("FUNCTIONS_WORKER_RUNTIME");
         String provider = isFunction ? "azure-functions" : "azure-app-service";

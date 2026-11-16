@@ -34,7 +34,7 @@ public class AwsAppRunnerEnvironmentProvider extends AbstractEnvironmentProvider
     public RuntimeEnvironment runtimeEnvironment() {
         var serviceName = env("AWS_APP_RUNNER_SERVICE_NAME", "");
         var serviceId = env("AWS_APP_RUNNER_SERVICE_ID", "");
-        var region = env("AWS_REGION", env("AWS_DEFAULT_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_REGION", ""));
         var port = envInt("PORT", 8080);
 
         Map<String, String> extras = new HashMap<>();

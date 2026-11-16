@@ -33,10 +33,10 @@ public class AwsEcsEnvironmentProvider extends AbstractEnvironmentProvider imple
 
     @Override
     public RuntimeEnvironment runtimeEnvironment() {
-        var serviceName = env("ECS_SERVICE_NAME", env("AWS_LAMBDA_FUNCTION_NAME", env("HOSTNAME", "unknown")));
+        var serviceName = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("ECS_SERVICE_NAME", "AWS_LAMBDA_FUNCTION_NAME", "HOSTNAME"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("ECS_SERVICE_NAME", "unknown"));
         var taskArn = env("ECS_TASK_ARN", "");
         var cluster = env("ECS_CLUSTER", "");
-        var region = env("AWS_REGION", env("AWS_DEFAULT_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_REGION", ""));
         var az = env("AWS_AVAILABILITY_ZONE", "");
         var hostname = env("HOSTNAME", "");
         var port = envInt("PORT", 8080);

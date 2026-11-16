@@ -44,6 +44,7 @@ public class GcpAppEngineEnvironmentProvider extends AbstractEnvironmentProvider
         var projectId = application.contains("~") ? application.substring(application.indexOf('~') + 1) : application;
 
         Map<String, String> extras = new HashMap<>();
+        projectId = env("GOOGLE_CLOUD_PROJECT", projectId);
         extras.put("projectId", projectId);
         extras.put("application", application);
         extras.put("fqdn", service + "-dot-" + projectId + ".appspot.com");

@@ -37,7 +37,7 @@ public class GcpCloudRunEnvironmentProvider extends AbstractEnvironmentProvider 
         var serviceName = env("K_SERVICE", "");
         var revision = env("K_REVISION", "");
         var port = envInt("PORT", 8080);
-        var region = env("GOOGLE_CLOUD_REGION", env("CLOUD_RUN_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("GOOGLE_CLOUD_REGION", "CLOUD_RUN_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("GOOGLE_CLOUD_REGION", ""));
 
         Map<String, String> extras = new HashMap<>();
         ifPresent("K_CONFIGURATION", v -> extras.put("configuration", v));

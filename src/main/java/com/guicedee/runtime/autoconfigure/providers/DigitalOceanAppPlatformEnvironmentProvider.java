@@ -37,9 +37,10 @@ public class DigitalOceanAppPlatformEnvironmentProvider extends AbstractEnvironm
         var componentName = env("DIGITALOCEAN_APP_COMPONENT_NAME", appName);
         var domain = env("DIGITALOCEAN_APP_DOMAIN", "");
         var port = envInt("PORT", 8080);
-        var region = env("DIGITALOCEAN_REGION", env("DO_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("DIGITALOCEAN_REGION", "DO_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("DIGITALOCEAN_REGION", ""));
 
         Map<String, String> extras = new HashMap<>();
+        ifPresent("DIGITALOCEAN_INSTANCE_SIZE", v -> extras.put("instanceSize", v));
         ifPresent("DIGITALOCEAN_APP_URL", v -> extras.put("appUrl", v));
         extras.put("fqdn", domain);
         ifPresent("DIGITALOCEAN_APP_ID", v -> extras.put("appId", v));

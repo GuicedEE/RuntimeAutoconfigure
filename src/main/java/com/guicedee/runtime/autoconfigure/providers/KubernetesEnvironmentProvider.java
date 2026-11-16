@@ -47,7 +47,8 @@ public class KubernetesEnvironmentProvider extends AbstractEnvironmentProvider i
         ifPresent("KUBERNETES_SERVICE_PORT", v -> extras.put("apiPort", v));
         ifPresent("KUBERNETES_POD_IP", v -> extras.put("podIp", v));
 
-        var serviceName = deriveServiceName(hostname);
+        var serviceName = env("KUBERNETES_SERVICE_NAME", deriveServiceName(hostname));
+        ifPresent("KUBERNETES_CLUSTER", v -> extras.put("cluster", v));
 
         return new RuntimeEnvironment(
                 "kubernetes",

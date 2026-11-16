@@ -15,21 +15,24 @@ public abstract class AbstractEnvironmentProvider {
      * Gets a property value from system properties or environment variables.
      */
     protected static String env(String key, String defaultValue) {
-        return Environment.getSystemPropertyOrEnvironment(key, defaultValue);
+        String configured = Environment.getSystemPropertyOrEnvironment(key);
+        if (configured != null) return configured;
+        String annotation = com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(key, null);
+        return annotation == null ? defaultValue : Environment.resolveAnnotationValue(annotation);
     }
 
     /**
      * Gets a property value, returns empty string if not found.
      */
     protected static String env(String key) {
-        return Environment.getSystemPropertyOrEnvironment(key, "");
+        return env(key, "");
     }
 
     /**
      * If the property exists and is non-empty, applies it to the consumer.
      */
     protected static void ifPresent(String key, Consumer<String> consumer) {
-        String value = Environment.getSystemPropertyOrEnvironment(key, "");
+        String value = env(key, "");
         if (!value.isEmpty()) {
             consumer.accept(value);
         }

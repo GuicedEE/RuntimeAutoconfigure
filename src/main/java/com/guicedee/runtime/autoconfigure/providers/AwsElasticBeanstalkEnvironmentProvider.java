@@ -32,9 +32,8 @@ public class AwsElasticBeanstalkEnvironmentProvider extends AbstractEnvironmentP
 
     @Override
     public RuntimeEnvironment runtimeEnvironment() {
-        var envName = env("AWS_ELASTIC_BEANSTALK_ENVIRONMENT_NAME",
-                env("ELASTIC_BEANSTALK_ENVIRONMENT_NAME", ""));
-        var region = env("AWS_REGION", env("AWS_DEFAULT_REGION", ""));
+        var envName = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_ELASTIC_BEANSTALK_ENVIRONMENT_NAME", "ELASTIC_BEANSTALK_ENVIRONMENT_NAME"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_ELASTIC_BEANSTALK_ENVIRONMENT_NAME", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_REGION", ""));
         var port = envInt("PORT", 5000);
 
         Map<String, String> extras = new HashMap<>();

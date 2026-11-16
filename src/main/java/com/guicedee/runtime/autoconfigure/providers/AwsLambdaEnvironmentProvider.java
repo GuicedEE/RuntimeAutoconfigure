@@ -36,7 +36,7 @@ public class AwsLambdaEnvironmentProvider extends AbstractEnvironmentProvider im
     public RuntimeEnvironment runtimeEnvironment() {
         var functionName = env("AWS_LAMBDA_FUNCTION_NAME", "");
         var logStream = env("AWS_LAMBDA_LOG_STREAM_NAME", "");
-        var region = env("AWS_REGION", env("AWS_DEFAULT_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_REGION", ""));
         var version = env("AWS_LAMBDA_FUNCTION_VERSION", "$LATEST");
 
         Map<String, String> extras = new HashMap<>();
