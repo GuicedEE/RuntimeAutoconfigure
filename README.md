@@ -1,7 +1,7 @@
 # GuicedEE Runtime Autoconfigure
 
 [![Build](https://github.com/GuicedEE/RuntimeAutoconfigure/actions/workflows/build.yml/badge.svg)](https://github.com/GuicedEE/RuntimeAutoconfigure/actions/workflows/build.yml)
-[![Maven Central](https://img.shields.io/maven-central/v/com.guicedee/runtime-autoconfigure)](https://github.com/GuicedEE/RuntimeAutoconfigure)
+[![Maven Central](https://img.shields.io/maven-central/v/guiced.net/runtime-autoconfigure)](https://github.com/GuicedEE/RuntimeAutoconfigure)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue)](https://www.apache.org/licenses/LICENSE-2.0)
 
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-green)
@@ -15,7 +15,7 @@ Built on [Google Guice](https://github.com/google/guice) · [Vert.x 5](https://v
 
 ```xml
 <dependency>
-  <groupId>com.guicedee</groupId>
+  <groupId>guiced.net</groupId>
   <artifactId>runtime-autoconfigure</artifactId>
 </dependency>
 ```
@@ -142,7 +142,7 @@ flowchart TD
 
 ## 🧩 Integration with Service Discovery
 
-When using `com.guicedee:service-discovery`, set type to `"auto"`:
+When using `guiced.net:service-discovery`, set type to `"auto"`:
 
 ```java
 @ServiceResolverOptions(
