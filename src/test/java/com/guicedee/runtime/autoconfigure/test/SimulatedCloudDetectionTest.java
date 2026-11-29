@@ -35,7 +35,7 @@ class SimulatedCloudDetectionTest {
         System.setProperty("CLOUD_RUNTIME_HOSTNAME", "wallet-api.happydesert-abc123.eastus.azurecontainerapps.io");
         System.setProperty("CLOUD_RUNTIME_PORT", "3000");
 
-        // Boot GuicedEE — scans the .azure sub-package which has @AzureContainerApps annotation
+        // Boot Guiced — scans the .azure sub-package which has @AzureContainerApps annotation
         IGuiceContext.registerModule("com.guicedee.runtime.autoconfigure.test");
         IGuiceContext.instance().inject();
     }

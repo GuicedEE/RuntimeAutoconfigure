@@ -1,4 +1,4 @@
-name: GuicedEE Runtime Autoconfigure
+name: Guiced Runtime Autoconfigure
 on:
   workflow_dispatch:
     inputs:
@@ -29,7 +29,7 @@ jobs:
     uses: GuicedEE/Workflows/.github/workflows/projects.yml@master
     with:
       baseDir: ''
-      name: 'GuicedEE Runtime Autoconfigure'
+      name: 'Guiced Runtime Autoconfigure'
       sonarProjectName: 'GuicedEE_RuntimeAutoconfigure'
       sonarOrganization: 'guicedee'
       skipDeploy: 'true'
@@ -42,7 +42,7 @@ jobs:
     uses: GuicedEE/Workflows/.github/workflows/projects.yml@master
     with:
       baseDir: ''
-      name: 'GuicedEE Runtime Autoconfigure'
+      name: 'Guiced Runtime Autoconfigure'
       sonarProjectName: 'GuicedEE_RuntimeAutoconfigure'
       sonarOrganization: 'guicedee'
       publishToCentral: ${{inputs.centralRelease}}

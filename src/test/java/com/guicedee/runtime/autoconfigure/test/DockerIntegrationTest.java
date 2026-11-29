@@ -11,7 +11,7 @@ import java.util.Optional;
  */
 public class DockerIntegrationTest {
     public static void main(String[] args) {
-        System.out.println("=== GuicedEE Runtime Autoconfigure - Docker Integration Test ===");
+        System.out.println("=== Guiced Runtime Autoconfigure - Docker Integration Test ===");
         System.out.println();
 
         int failures = 0;

@@ -1,4 +1,4 @@
-# GuicedEE Runtime Autoconfigure
+# Guiced Runtime Autoconfigure
 
 [![Build](https://github.com/GuicedEE/RuntimeAutoconfigure/actions/workflows/build.yml/badge.svg)](https://github.com/GuicedEE/RuntimeAutoconfigure/actions/workflows/build.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/guiced.net/runtime-autoconfigure)](https://github.com/GuicedEE/RuntimeAutoconfigure)
@@ -7,7 +7,7 @@
 ![Java 25+](https://img.shields.io/badge/Java-25%2B-green)
 ![Guice 7](https://img.shields.io/badge/Guice-7%2B-green)
 
-Cloud runtime detection for GuicedEE. Detects the running platform and provides environment defaults that integrate with all GuicedEE modules — service discovery, health, Consul, REST client endpoints, and more.
+Cloud runtime detection for Guiced. Detects the running platform and provides environment defaults that integrate with all Guiced modules — service discovery, health, Consul, REST client endpoints, and more.
 
 Built on [Google Guice](https://github.com/google/guice) · [Vert.x 5](https://vertx.io/) · JPMS module `com.guicedee.runtime.autoconfigure` · Java 25+
 
@@ -25,7 +25,7 @@ One dependency — all cloud providers included.
 ## ✨ Features
 
 - **Auto-detection** — detects cloud platform from environment variables at startup
-- **@CloudRuntimeOptions** — annotation-driven configuration following the GuicedEE pattern
+- **@CloudRuntimeOptions** — annotation-driven configuration following the Guiced pattern
 - **14 built-in providers** — Azure (Container Apps, App Service), AWS (ECS, Lambda, App Runner, Elastic Beanstalk), GCP (Cloud Run, App Engine), DigitalOcean, Fly.io, Railway, Render, Heroku, Kubernetes
 - **Override-friendly** — env vars > annotation > cloud-detected > framework default
 - **Pluggable** — `RuntimeEnvironmentProvider` SPI for custom platforms
@@ -36,7 +36,7 @@ One dependency — all cloud providers included.
 
 ### Zero-config (auto-detect)
 
-Just add the dependency. GuicedEE detects the platform at startup:
+Just add the dependency. Guiced detects the platform at startup:
 
 ```java
 RuntimeAutoConfigurePreStartup.current().ifPresent(env -> {

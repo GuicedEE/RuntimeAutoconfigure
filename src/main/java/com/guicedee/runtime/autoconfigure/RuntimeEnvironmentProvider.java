@@ -19,7 +19,7 @@ import com.guicedee.client.services.IDefaultService;
  *   <li>General environment variable</li>
  *   <li>Cloud-detected value (this provider)</li>
  *   <li>Annotation default</li>
- *   <li>GuicedEE framework default</li>
+ *   <li>Guiced framework default</li>
  * </ol>
  */
 public interface RuntimeEnvironmentProvider extends IDefaultService<RuntimeEnvironmentProvider> {
