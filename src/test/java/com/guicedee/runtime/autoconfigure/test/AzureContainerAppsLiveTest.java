@@ -35,8 +35,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @Tag("azure")
-class AzureContainerAppsLiveTest
-{
+class AzureContainerAppsLiveTest {
     private static final String RESOURCE_GROUP = "DevSites";
     private static final String APP_NAME = "guicedee-website";
 
@@ -45,8 +44,7 @@ class AzureContainerAppsLiveTest
     private String revision;
 
     @BeforeAll
-    void setUp() throws Exception
-    {
+    void setUp() throws Exception {
         // Fetch real values from Azure via CLI
         appFqdn = azQuery(APP_NAME, RESOURCE_GROUP, "properties.configuration.ingress.fqdn");
         revision = azQuery(APP_NAME, RESOURCE_GROUP, "properties.latestRevisionName");
@@ -75,8 +73,7 @@ class AzureContainerAppsLiveTest
     }
 
     @AfterAll
-    void tearDown()
-    {
+    void tearDown() {
         IGuiceContext.instance().destroy();
         System.clearProperty("CONTAINER_APP_NAME");
         System.clearProperty("CONTAINER_APP_ENV_DNS_SUFFIX");
@@ -89,8 +86,7 @@ class AzureContainerAppsLiveTest
 
     @Test
     @Order(1)
-    void testAzureContainerAppsDetected()
-    {
+    void testAzureContainerAppsDetected() {
         var provider = new AzureContainerAppsEnvironmentProvider();
         assertTrue(provider.detected(), "Azure Container Apps should be detected when env vars are present");
         System.out.println("✅ Azure Container Apps environment detected");
@@ -98,10 +94,9 @@ class AzureContainerAppsLiveTest
 
     @Test
     @Order(2)
-    void testRuntimeEnvironmentPopulated()
-    {
-        RuntimeEnvironment env = RuntimeAutoConfigurePreStartup.current().orElseThrow(
-                () -> new AssertionError("RuntimeEnvironment should be detected"));
+    void testRuntimeEnvironmentPopulated() {
+        RuntimeEnvironment env = RuntimeAutoConfigurePreStartup.current()
+                .orElseThrow(() -> new AssertionError("RuntimeEnvironment should be detected"));
 
         assertEquals("azure-container-apps", env.provider());
         assertEquals(APP_NAME, env.serviceName());
@@ -122,8 +117,7 @@ class AzureContainerAppsLiveTest
 
     @Test
     @Order(3)
-    void testFqdnMatchesAzure()
-    {
+    void testFqdnMatchesAzure() {
         RuntimeEnvironment env = RuntimeAutoConfigurePreStartup.current().orElseThrow();
         String expectedFqdn = APP_NAME + "." + dnsSuffix;
         assertEquals(expectedFqdn, env.fqdn(), "FQDN should be appName.dnsSuffix");
@@ -132,8 +126,7 @@ class AzureContainerAppsLiveTest
 
     @Test
     @Order(4)
-    void testLiveHttpCallToContainerApp() throws Exception
-    {
+    void testLiveHttpCallToContainerApp() throws Exception {
         // Actually call the live Azure Container App to verify it's running
         HttpClient client = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NORMAL)
@@ -147,7 +140,8 @@ class AzureContainerAppsLiveTest
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertTrue(response.statusCode() >= 200 && response.statusCode() < 400,
+        assertTrue(
+                response.statusCode() >= 200 && response.statusCode() < 400,
                 "Container app should respond with 2xx/3xx, got: " + response.statusCode());
         assertFalse(response.body().isEmpty(), "Response body should not be empty");
 
@@ -159,8 +153,7 @@ class AzureContainerAppsLiveTest
 
     @Test
     @Order(5)
-    void testSecondContainerAppAlsoReachable() throws Exception
-    {
+    void testSecondContainerAppAlsoReachable() throws Exception {
         // Verify the second container app (jwebmp-website) is also reachable
         String secondAppFqdn = azQuery("jwebmp-website", RESOURCE_GROUP, "properties.configuration.ingress.fqdn");
         assertNotNull(secondAppFqdn, "Second container app FQDN should be fetchable");
@@ -177,7 +170,8 @@ class AzureContainerAppsLiveTest
 
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
-        assertTrue(response.statusCode() >= 200 && response.statusCode() < 400,
+        assertTrue(
+                response.statusCode() >= 200 && response.statusCode() < 400,
                 "jwebmp-website should respond with 2xx/3xx, got: " + response.statusCode());
 
         System.out.println("✅ Second container app (jwebmp-website) also reachable!");
@@ -187,18 +181,44 @@ class AzureContainerAppsLiveTest
 
     // ── Helper methods ──────────────────────────────────────────
 
-    private String azQuery(String appName, String resourceGroup, String jsonPath) throws Exception
-    {
+    private String azQuery(String appName, String resourceGroup, String jsonPath) throws Exception {
         String azCmd = System.getProperty("os.name").toLowerCase().contains("win") ? "cmd.exe" : "az";
         String[] command = azCmd.equals("cmd.exe")
-                ? new String[]{"cmd.exe", "/c", "az", "containerapp", "show", "-n", appName, "-g", resourceGroup, "--query", jsonPath, "-o", "tsv", "--only-show-errors"}
-                : new String[]{"az", "containerapp", "show", "-n", appName, "-g", resourceGroup, "--query", jsonPath, "-o", "tsv", "--only-show-errors"};
+                ? new String[] {
+                    "cmd.exe",
+                    "/c",
+                    "az",
+                    "containerapp",
+                    "show",
+                    "-n",
+                    appName,
+                    "-g",
+                    resourceGroup,
+                    "--query",
+                    jsonPath,
+                    "-o",
+                    "tsv",
+                    "--only-show-errors"
+                }
+                : new String[] {
+                    "az",
+                    "containerapp",
+                    "show",
+                    "-n",
+                    appName,
+                    "-g",
+                    resourceGroup,
+                    "--query",
+                    jsonPath,
+                    "-o",
+                    "tsv",
+                    "--only-show-errors"
+                };
         ProcessBuilder pb = new ProcessBuilder(command);
         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
         Process process = pb.start();
         String result;
-        try (var reader = new BufferedReader(new InputStreamReader(process.getInputStream())))
-        {
+        try (var reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
             result = reader.lines().collect(Collectors.joining()).trim();
         }
         assertTrue(process.waitFor(15, TimeUnit.SECONDS), "Azure CLI query timed out");
@@ -206,18 +226,42 @@ class AzureContainerAppsLiveTest
         return result.isEmpty() ? null : result;
     }
 
-    private String azEnvQuery(String resourceGroup) throws Exception
-    {
+    private String azEnvQuery(String resourceGroup) throws Exception {
         String azCmd = System.getProperty("os.name").toLowerCase().contains("win") ? "cmd.exe" : "az";
         String[] command = azCmd.equals("cmd.exe")
-                ? new String[]{"cmd.exe", "/c", "az", "containerapp", "env", "list", "-g", resourceGroup, "--query", "[0].properties.defaultDomain", "-o", "tsv", "--only-show-errors"}
-                : new String[]{"az", "containerapp", "env", "list", "-g", resourceGroup, "--query", "[0].properties.defaultDomain", "-o", "tsv", "--only-show-errors"};
+                ? new String[] {
+                    "cmd.exe",
+                    "/c",
+                    "az",
+                    "containerapp",
+                    "env",
+                    "list",
+                    "-g",
+                    resourceGroup,
+                    "--query",
+                    "[0].properties.defaultDomain",
+                    "-o",
+                    "tsv",
+                    "--only-show-errors"
+                }
+                : new String[] {
+                    "az",
+                    "containerapp",
+                    "env",
+                    "list",
+                    "-g",
+                    resourceGroup,
+                    "--query",
+                    "[0].properties.defaultDomain",
+                    "-o",
+                    "tsv",
+                    "--only-show-errors"
+                };
         ProcessBuilder pb = new ProcessBuilder(command);
         pb.redirectError(ProcessBuilder.Redirect.INHERIT);
         Process process = pb.start();
         String result;
-        try (var reader = new BufferedReader(new InputStreamReader(process.getInputStream())))
-        {
+        try (var reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
             result = reader.lines().collect(Collectors.joining()).trim();
         }
         assertTrue(process.waitFor(15, TimeUnit.SECONDS), "Azure CLI query timed out");
@@ -225,7 +269,3 @@ class AzureContainerAppsLiveTest
         return result.isEmpty() ? null : result;
     }
 }
-
-
-
-

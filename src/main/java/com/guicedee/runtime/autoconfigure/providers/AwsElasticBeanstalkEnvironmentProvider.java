@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects AWS Elastic Beanstalk runtime environment.
  * <p>
@@ -23,7 +22,8 @@ import java.util.Map;
  * </ul>
  */
 @Log4j2
-public class AwsElasticBeanstalkEnvironmentProvider extends AbstractEnvironmentProvider implements RuntimeEnvironmentProvider {
+public class AwsElasticBeanstalkEnvironmentProvider extends AbstractEnvironmentProvider
+        implements RuntimeEnvironmentProvider {
 
     @Override
     public boolean detected() {
@@ -32,8 +32,14 @@ public class AwsElasticBeanstalkEnvironmentProvider extends AbstractEnvironmentP
 
     @Override
     public RuntimeEnvironment runtimeEnvironment() {
-        var envName = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_ELASTIC_BEANSTALK_ENVIRONMENT_NAME", "ELASTIC_BEANSTALK_ENVIRONMENT_NAME"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_ELASTIC_BEANSTALK_ENVIRONMENT_NAME", ""));
-        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_REGION", ""));
+        var envName = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("AWS_ELASTIC_BEANSTALK_ENVIRONMENT_NAME", "ELASTIC_BEANSTALK_ENVIRONMENT_NAME"),
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(
+                        "AWS_ELASTIC_BEANSTALK_ENVIRONMENT_NAME", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"),
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(
+                        "AWS_REGION", ""));
         var port = envInt("PORT", 5000);
 
         Map<String, String> extras = new HashMap<>();
@@ -50,8 +56,7 @@ public class AwsElasticBeanstalkEnvironmentProvider extends AbstractEnvironmentP
                 env("HOSTNAME", ""),
                 region,
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -64,4 +69,3 @@ public class AwsElasticBeanstalkEnvironmentProvider extends AbstractEnvironmentP
         return 110;
     }
 }
-

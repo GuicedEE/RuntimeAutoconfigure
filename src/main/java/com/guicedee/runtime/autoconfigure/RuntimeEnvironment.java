@@ -19,8 +19,7 @@ public record RuntimeEnvironment(
         String replicaName,
         String region,
         String zone,
-        Map<String, String> extras
-) {
+        Map<String, String> extras) {
     /**
      * Convenience: returns the service FQDN if available, otherwise the hostname.
      */
@@ -36,4 +35,3 @@ public record RuntimeEnvironment(
         return Optional.ofNullable(extras().get(key));
     }
 }
-

@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects Google App Engine runtime environment.
  * <p>
@@ -62,8 +61,7 @@ public class GcpAppEngineEnvironmentProvider extends AbstractEnvironmentProvider
                 instance,
                 env("GAE_REGION", ""),
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -76,4 +74,3 @@ public class GcpAppEngineEnvironmentProvider extends AbstractEnvironmentProvider
         return 110;
     }
 }
-

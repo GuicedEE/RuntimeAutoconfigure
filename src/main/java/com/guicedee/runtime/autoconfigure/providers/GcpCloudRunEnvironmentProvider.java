@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects Google Cloud Run runtime environment.
  * <p>
@@ -37,7 +36,10 @@ public class GcpCloudRunEnvironmentProvider extends AbstractEnvironmentProvider 
         var serviceName = env("K_SERVICE", "");
         var revision = env("K_REVISION", "");
         var port = envInt("PORT", 8080);
-        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("GOOGLE_CLOUD_REGION", "CLOUD_RUN_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("GOOGLE_CLOUD_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("GOOGLE_CLOUD_REGION", "CLOUD_RUN_REGION"),
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(
+                        "GOOGLE_CLOUD_REGION", ""));
 
         Map<String, String> extras = new HashMap<>();
         ifPresent("K_CONFIGURATION", v -> extras.put("configuration", v));
@@ -56,8 +58,7 @@ public class GcpCloudRunEnvironmentProvider extends AbstractEnvironmentProvider 
                 env("HOSTNAME", revision),
                 region,
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -70,4 +71,3 @@ public class GcpCloudRunEnvironmentProvider extends AbstractEnvironmentProvider 
         return 100;
     }
 }
-

@@ -15,7 +15,8 @@ import java.lang.annotation.Target;
 public @interface AwsAppRunner {
 
     String serviceName() default "";
+
     int port() default 0;
+
     String region() default "";
 }
-

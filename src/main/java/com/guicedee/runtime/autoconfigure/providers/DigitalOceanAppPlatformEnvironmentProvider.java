@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects DigitalOcean App Platform runtime environment.
  * <p>
@@ -24,7 +23,8 @@ import java.util.Map;
  * </ul>
  */
 @Log4j2
-public class DigitalOceanAppPlatformEnvironmentProvider extends AbstractEnvironmentProvider implements RuntimeEnvironmentProvider {
+public class DigitalOceanAppPlatformEnvironmentProvider extends AbstractEnvironmentProvider
+        implements RuntimeEnvironmentProvider {
 
     @Override
     public boolean detected() {
@@ -37,7 +37,10 @@ public class DigitalOceanAppPlatformEnvironmentProvider extends AbstractEnvironm
         var componentName = env("DIGITALOCEAN_APP_COMPONENT_NAME", appName);
         var domain = env("DIGITALOCEAN_APP_DOMAIN", "");
         var port = envInt("PORT", 8080);
-        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("DIGITALOCEAN_REGION", "DO_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("DIGITALOCEAN_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("DIGITALOCEAN_REGION", "DO_REGION"),
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(
+                        "DIGITALOCEAN_REGION", ""));
 
         Map<String, String> extras = new HashMap<>();
         ifPresent("DIGITALOCEAN_INSTANCE_SIZE", v -> extras.put("instanceSize", v));
@@ -55,8 +58,7 @@ public class DigitalOceanAppPlatformEnvironmentProvider extends AbstractEnvironm
                 env("HOSTNAME", ""),
                 region,
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -69,4 +71,3 @@ public class DigitalOceanAppPlatformEnvironmentProvider extends AbstractEnvironm
         return 100;
     }
 }
-

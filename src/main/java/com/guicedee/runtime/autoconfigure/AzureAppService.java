@@ -15,8 +15,10 @@ import java.lang.annotation.Target;
 public @interface AzureAppService {
 
     String siteName() default "";
+
     String slotName() default "";
+
     int port() default 0;
+
     String region() default "";
 }
-

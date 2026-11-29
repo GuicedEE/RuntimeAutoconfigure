@@ -65,4 +65,3 @@ public @interface GcpCloudRun {
      */
     int timeout() default 0;
 }
-

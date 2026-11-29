@@ -50,4 +50,3 @@ public @interface Kubernetes {
      */
     int replicas() default 0;
 }
-

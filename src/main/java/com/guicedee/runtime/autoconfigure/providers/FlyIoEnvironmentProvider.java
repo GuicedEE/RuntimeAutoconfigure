@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects Fly.io runtime environment.
  * <p>
@@ -47,17 +46,7 @@ public class FlyIoEnvironmentProvider extends AbstractEnvironmentProvider implem
         ifPresent("PRIMARY_REGION", v -> extras.put("primaryRegion", v));
 
         return new RuntimeEnvironment(
-                "fly-io",
-                appName,
-                allocId,
-                appName + ".fly.dev",
-                port,
-                "",
-                allocId,
-                region,
-                "",
-                Map.copyOf(extras)
-        );
+                "fly-io", appName, allocId, appName + ".fly.dev", port, "", allocId, region, "", Map.copyOf(extras));
     }
 
     @Override
@@ -70,4 +59,3 @@ public class FlyIoEnvironmentProvider extends AbstractEnvironmentProvider implem
         return 100;
     }
 }
-

@@ -15,7 +15,8 @@ import java.lang.annotation.Target;
 public @interface FlyIo {
 
     String appName() default "";
+
     int port() default 0;
+
     String primaryRegion() default "";
 }
-

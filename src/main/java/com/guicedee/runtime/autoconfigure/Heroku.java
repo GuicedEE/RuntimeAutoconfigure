@@ -15,6 +15,6 @@ import java.lang.annotation.Target;
 public @interface Heroku {
 
     String appName() default "";
+
     int port() default 0;
 }
-

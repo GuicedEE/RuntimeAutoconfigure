@@ -60,4 +60,3 @@ public @interface AzureContainerApps {
      */
     int maxReplicas() default 0;
 }
-

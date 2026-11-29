@@ -49,4 +49,3 @@ public @interface DigitalOceanApp {
      */
     String instanceSize() default "";
 }
-

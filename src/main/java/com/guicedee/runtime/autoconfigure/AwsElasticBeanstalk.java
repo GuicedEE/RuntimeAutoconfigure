@@ -15,7 +15,8 @@ import java.lang.annotation.Target;
 public @interface AwsElasticBeanstalk {
 
     String environmentName() default "";
+
     int port() default 0;
+
     String region() default "";
 }
-

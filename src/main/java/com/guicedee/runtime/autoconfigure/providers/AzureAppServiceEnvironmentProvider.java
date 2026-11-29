@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects Azure App Service / Azure Functions runtime environment.
  * <p>
@@ -26,7 +25,8 @@ import java.util.Map;
  * </ul>
  */
 @Log4j2
-public class AzureAppServiceEnvironmentProvider extends AbstractEnvironmentProvider implements RuntimeEnvironmentProvider {
+public class AzureAppServiceEnvironmentProvider extends AbstractEnvironmentProvider
+        implements RuntimeEnvironmentProvider {
 
     @Override
     public boolean detected() {
@@ -39,7 +39,10 @@ public class AzureAppServiceEnvironmentProvider extends AbstractEnvironmentProvi
         var instanceId = env("WEBSITE_INSTANCE_ID", "");
         var hostname = env("WEBSITE_HOSTNAME", siteName + ".azurewebsites.net");
         var port = envInt("PORT", envInt("WEBSITES_PORT", 8080));
-        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("REGION_NAME", "WEBSITE_OWNER_NAME"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("REGION_NAME", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("REGION_NAME", "WEBSITE_OWNER_NAME"),
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(
+                        "REGION_NAME", ""));
 
         boolean isFunction = has("FUNCTIONS_WORKER_RUNTIME");
         String provider = isFunction ? "azure-functions" : "azure-app-service";
@@ -62,8 +65,7 @@ public class AzureAppServiceEnvironmentProvider extends AbstractEnvironmentProvi
                 instanceId,
                 region,
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -76,4 +78,3 @@ public class AzureAppServiceEnvironmentProvider extends AbstractEnvironmentProvi
         return 110; // slightly lower priority than Azure Container Apps
     }
 }
-

@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects Render runtime environment.
  * <p>
@@ -55,8 +54,7 @@ public class RenderEnvironmentProvider extends AbstractEnvironmentProvider imple
                 instanceId,
                 env("RENDER_REGION", ""),
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -69,4 +67,3 @@ public class RenderEnvironmentProvider extends AbstractEnvironmentProvider imple
         return 100;
     }
 }
-

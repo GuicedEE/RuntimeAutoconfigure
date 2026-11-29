@@ -50,4 +50,3 @@ public @interface AwsLambda {
      */
     String handler() default "";
 }
-

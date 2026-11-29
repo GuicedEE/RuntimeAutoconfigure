@@ -1,6 +1,5 @@
 package com.guicedee.runtime.autoconfigure.implementations;
 
-
 import com.guicedee.client.Environment;
 import com.guicedee.client.services.lifecycle.IGuicePreStartup;
 import com.guicedee.runtime.autoconfigure.AwsAppRunner;
@@ -117,7 +116,10 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
                 if (providerEntry.detected()) {
                     detectedEnvironment = applyOverrides(providerEntry.runtimeEnvironment());
                     detectedProviderId = providerEntry.providerId();
-                    log.info("☁️  Cloud runtime detected: {} (provider={})", detectedProviderId, providerEntry.getClass().getName());
+                    log.info(
+                            "☁️  Cloud runtime detected: {} (provider={})",
+                            detectedProviderId,
+                            providerEntry.getClass().getName());
                     log.info("   ├─ serviceName : {}", detectedEnvironment.serviceName());
                     log.info("   ├─ serviceId   : {}", detectedEnvironment.serviceId());
                     log.info("   ├─ hostname    : {}", detectedEnvironment.hostname());
@@ -128,12 +130,17 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
                     return true;
                 }
             } catch (Exception e) {
-                log.debug("Provider {} threw during detection: {}", providerEntry.getClass().getName(), e.getMessage());
+                log.debug(
+                        "Provider {} threw during detection: {}",
+                        providerEntry.getClass().getName(),
+                        e.getMessage());
             }
 
             // If we targeted a specific provider and it didn't detect, stop
             if (finalTarget != null && finalTarget != CloudProvider.AUTO) {
-                log.debug("☁️  Targeted provider '{}' did not detect — not running in that environment", finalTarget.id());
+                log.debug(
+                        "☁️  Targeted provider '{}' did not detect — not running in that environment",
+                        finalTarget.id());
                 return true;
             }
         }
@@ -157,7 +164,8 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
         PlatformAnnotationDefaults.configure(null);
         resolvedOptions = null;
         try {
-            resolvedOptions = com.guicedee.client.utils.Discovery.singleAnnotation(CloudRuntimeOptions.class).orElse(null);
+            resolvedOptions = com.guicedee.client.utils.Discovery.singleAnnotation(CloudRuntimeOptions.class)
+                    .orElse(null);
 
             // Check for platform-specific annotations first
             CloudProvider platformTarget = scanPlatformAnnotations();
@@ -195,11 +203,11 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
                 new AnnotationMapping(Railway.class, CloudProvider.RAILWAY),
                 new AnnotationMapping(Render.class, CloudProvider.RENDER),
                 new AnnotationMapping(Heroku.class, CloudProvider.HEROKU),
-                new AnnotationMapping(Kubernetes.class, CloudProvider.KUBERNETES)
-        );
+                new AnnotationMapping(Kubernetes.class, CloudProvider.KUBERNETES));
 
         for (var mapping : mappings) {
-            var annotation = com.guicedee.client.utils.Discovery.singleAnnotation(mapping.annotationType).orElse(null);
+            var annotation = com.guicedee.client.utils.Discovery.singleAnnotation(mapping.annotationType)
+                    .orElse(null);
             if (annotation != null) {
                 PlatformAnnotationDefaults.configure(annotation);
                 return mapping.provider;
@@ -212,31 +220,62 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
      * Applies annotation overrides and env var overrides on top of detected values.
      */
     private RuntimeEnvironment applyOverrides(RuntimeEnvironment detected) {
-        String serviceName = Environment.getSystemPropertyOrEnvironment(java.util.List.of(
-                "CLOUD_RUNTIME_" + (resolvedOptions == null ? "default" : resolvedOptions.value()).toUpperCase(java.util.Locale.ROOT).replace('.', '_').replace('-', '_') + "_SERVICE_NAME", "CLOUD_RUNTIME_SERVICE_NAME"),
+        String serviceName = Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of(
+                        "CLOUD_RUNTIME_"
+                                + (resolvedOptions == null ? "default" : resolvedOptions.value())
+                                        .toUpperCase(java.util.Locale.ROOT)
+                                        .replace('.', '_')
+                                        .replace('-', '_')
+                                + "_SERVICE_NAME",
+                        "CLOUD_RUNTIME_SERVICE_NAME"),
                 resolvedOptions != null ? resolvedOptions.serviceName() : "");
         if (serviceName.isEmpty()) serviceName = detected.serviceName();
 
-        String hostname = Environment.getSystemPropertyOrEnvironment(java.util.List.of(
-                "CLOUD_RUNTIME_" + (resolvedOptions == null ? "default" : resolvedOptions.value()).toUpperCase(java.util.Locale.ROOT).replace('.', '_').replace('-', '_') + "_HOSTNAME", "CLOUD_RUNTIME_HOSTNAME"),
+        String hostname = Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of(
+                        "CLOUD_RUNTIME_"
+                                + (resolvedOptions == null ? "default" : resolvedOptions.value())
+                                        .toUpperCase(java.util.Locale.ROOT)
+                                        .replace('.', '_')
+                                        .replace('-', '_')
+                                + "_HOSTNAME",
+                        "CLOUD_RUNTIME_HOSTNAME"),
                 resolvedOptions != null ? resolvedOptions.hostname() : "");
         if (hostname.isEmpty()) hostname = detected.hostname();
 
-        int port = envInt("CLOUD_RUNTIME_PORT",
-                resolvedOptions != null && resolvedOptions.port() > 0
-                        ? resolvedOptions.port() : detected.port());
+        int port = envInt(
+                "CLOUD_RUNTIME_PORT",
+                resolvedOptions != null && resolvedOptions.port() > 0 ? resolvedOptions.port() : detected.port());
 
-        String region = Environment.getSystemPropertyOrEnvironment(java.util.List.of(
-                "CLOUD_RUNTIME_" + (resolvedOptions == null ? "default" : resolvedOptions.value()).toUpperCase(java.util.Locale.ROOT).replace('.', '_').replace('-', '_') + "_REGION", "CLOUD_RUNTIME_REGION"),
+        String region = Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of(
+                        "CLOUD_RUNTIME_"
+                                + (resolvedOptions == null ? "default" : resolvedOptions.value())
+                                        .toUpperCase(java.util.Locale.ROOT)
+                                        .replace('.', '_')
+                                        .replace('-', '_')
+                                + "_REGION",
+                        "CLOUD_RUNTIME_REGION"),
                 resolvedOptions != null ? resolvedOptions.region() : "");
         if (region.isEmpty()) region = detected.region();
 
         var extras = new java.util.HashMap<>(detected.extras());
         if (resolvedOptions != null) {
             extras.put("configurationName", Environment.resolveAnnotationValue(resolvedOptions.value()));
-            extras.put("healthPath", Environment.getSystemPropertyOrEnvironment(java.util.List.of(
-                    "CLOUD_RUNTIME_" + resolvedOptions.value().toUpperCase(java.util.Locale.ROOT).replace('.', '_').replace('-', '_') + "_HEALTH_PATH",
-                    "CLOUD_RUNTIME_HEALTH_PATH"), resolvedOptions.healthPath()));
+            extras.put(
+                    "healthPath",
+                    Environment.getSystemPropertyOrEnvironment(
+                            java.util.List.of(
+                                    "CLOUD_RUNTIME_"
+                                            + resolvedOptions
+                                                    .value()
+                                                    .toUpperCase(java.util.Locale.ROOT)
+                                                    .replace('.', '_')
+                                                    .replace('-', '_')
+                                            + "_HEALTH_PATH",
+                                    "CLOUD_RUNTIME_HEALTH_PATH"),
+                            resolvedOptions.healthPath()));
         }
 
         return new RuntimeEnvironment(
@@ -249,10 +288,8 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
                 detected.replicaName(),
                 region,
                 detected.zone(),
-                java.util.Map.copyOf(extras)
-        );
+                java.util.Map.copyOf(extras));
     }
-
 
     /**
      * @return The detected environment if a provider matched, or empty.
@@ -271,8 +308,11 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
     private static int envInt(String key, int defaultValue) {
         String value = Environment.getSystemPropertyOrEnvironment(key, "");
         if (value.isEmpty()) return defaultValue;
-        try { return Integer.parseInt(value); }
-        catch (NumberFormatException e) { return defaultValue; }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
     @Override
@@ -280,4 +320,3 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
         return Integer.MIN_VALUE + 50;
     }
 }
-

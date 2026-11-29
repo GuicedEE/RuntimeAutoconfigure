@@ -15,8 +15,10 @@ import java.lang.annotation.Target;
 public @interface GcpAppEngine {
 
     String serviceName() default "";
+
     String projectId() default "";
+
     int port() default 0;
+
     String region() default "";
 }
-

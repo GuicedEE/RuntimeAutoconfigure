@@ -67,4 +67,3 @@ class CloudProviderTest {
         assertEquals("kubernetes", CloudProvider.KUBERNETES.id());
     }
 }
-

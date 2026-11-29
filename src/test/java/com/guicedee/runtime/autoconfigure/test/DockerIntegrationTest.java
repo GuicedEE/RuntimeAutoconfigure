@@ -57,18 +57,26 @@ public class DockerIntegrationTest {
         System.out.println("  region      : " + env.region());
         System.out.println();
 
-        if (!"azure-container-apps".equals(env.provider())) { failures++; System.out.println("❌ wrong provider"); }
-        else System.out.println("✅ provider = azure-container-apps");
+        if (!"azure-container-apps".equals(env.provider())) {
+            failures++;
+            System.out.println("❌ wrong provider");
+        } else System.out.println("✅ provider = azure-container-apps");
 
-        if (!"wallet-api".equals(env.serviceName())) { failures++; System.out.println("❌ wrong serviceName"); }
-        else System.out.println("✅ serviceName = wallet-api");
+        if (!"wallet-api".equals(env.serviceName())) {
+            failures++;
+            System.out.println("❌ wrong serviceName");
+        } else System.out.println("✅ serviceName = wallet-api");
 
-        if (env.port() != 3000) { failures++; System.out.println("❌ wrong port: " + env.port()); }
-        else System.out.println("✅ port = 3000");
+        if (env.port() != 3000) {
+            failures++;
+            System.out.println("❌ wrong port: " + env.port());
+        } else System.out.println("✅ port = 3000");
 
         var expectedFqdn = "wallet-api.myenv.eastus.azurecontainerapps.io";
-        if (!expectedFqdn.equals(env.fqdn())) { failures++; System.out.println("❌ wrong fqdn: " + env.fqdn()); }
-        else System.out.println("✅ fqdn = " + expectedFqdn);
+        if (!expectedFqdn.equals(env.fqdn())) {
+            failures++;
+            System.out.println("❌ wrong fqdn: " + env.fqdn());
+        } else System.out.println("✅ fqdn = " + expectedFqdn);
 
         System.out.println();
         if (failures == 0) {
@@ -79,6 +87,3 @@ public class DockerIntegrationTest {
         System.exit(failures == 0 ? 0 : 1);
     }
 }
-
-
-

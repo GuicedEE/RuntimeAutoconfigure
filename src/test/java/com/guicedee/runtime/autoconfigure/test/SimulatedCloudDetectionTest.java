@@ -54,8 +54,7 @@ class SimulatedCloudDetectionTest {
     @Test
     @Order(1)
     void testCloudDetected() {
-        assertTrue(RuntimeAutoConfigurePreStartup.isCloudDetected(),
-                "Azure Container Apps should be detected");
+        assertTrue(RuntimeAutoConfigurePreStartup.isCloudDetected(), "Azure Container Apps should be detected");
     }
 
     @Test
@@ -67,10 +66,12 @@ class SimulatedCloudDetectionTest {
     @Test
     @Order(3)
     void testEnvironmentValues() {
-        if(Boolean.parseBoolean(Environment.getSystemPropertyOrEnvironment("CLOUD","false"))) {
-            System.out.println("☁️  Cloud environment detected, running Azure Container Apps environment variable tests");
+        if (Boolean.parseBoolean(Environment.getSystemPropertyOrEnvironment("CLOUD", "false"))) {
+            System.out.println(
+                    "☁️  Cloud environment detected, running Azure Container Apps environment variable tests");
         } else {
-            System.out.println("⚠️  CLOUD env var not set to true, but system properties should still be read for testing");
+            System.out.println(
+                    "⚠️  CLOUD env var not set to true, but system properties should still be read for testing");
         }
         RuntimeEnvironment env = RuntimeAutoConfigurePreStartup.current().orElseThrow();
 
@@ -94,8 +95,8 @@ class SimulatedCloudDetectionTest {
     @Order(5)
     void testDnsSuffixExtra() {
         RuntimeEnvironment env = RuntimeAutoConfigurePreStartup.current().orElseThrow();
-        assertEquals("happydesert-abc123.eastus.azurecontainerapps.io",
+        assertEquals(
+                "happydesert-abc123.eastus.azurecontainerapps.io",
                 env.extra("dnsSuffix").orElse(""));
     }
 }
-

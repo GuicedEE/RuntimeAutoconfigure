@@ -29,7 +29,8 @@ public @interface AwsEcs {
      * ECS launch type.
      */
     enum LaunchType {
-        EC2, FARGATE
+        EC2,
+        FARGATE
     }
 
     /**
@@ -62,4 +63,3 @@ public @interface AwsEcs {
      */
     int desiredCount() default 0;
 }
-

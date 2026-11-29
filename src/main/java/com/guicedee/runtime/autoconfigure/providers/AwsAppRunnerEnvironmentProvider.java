@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects AWS App Runner runtime environment.
  * <p>
@@ -34,7 +33,10 @@ public class AwsAppRunnerEnvironmentProvider extends AbstractEnvironmentProvider
     public RuntimeEnvironment runtimeEnvironment() {
         var serviceName = env("AWS_APP_RUNNER_SERVICE_NAME", "");
         var serviceId = env("AWS_APP_RUNNER_SERVICE_ID", "");
-        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"),
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(
+                        "AWS_REGION", ""));
         var port = envInt("PORT", 8080);
 
         Map<String, String> extras = new HashMap<>();
@@ -51,8 +53,7 @@ public class AwsAppRunnerEnvironmentProvider extends AbstractEnvironmentProvider
                 env("HOSTNAME", ""),
                 region,
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -65,4 +66,3 @@ public class AwsAppRunnerEnvironmentProvider extends AbstractEnvironmentProvider
         return 95; // higher priority than generic ECS
     }
 }
-

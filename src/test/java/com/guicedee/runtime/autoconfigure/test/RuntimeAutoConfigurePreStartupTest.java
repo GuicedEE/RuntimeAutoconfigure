@@ -35,11 +35,14 @@ class RuntimeAutoConfigurePreStartupTest {
     @Order(1)
     void testNoCloudDetectedLocally() {
         // Running locally — no cloud env vars should be set
-        assertFalse(RuntimeAutoConfigurePreStartup.isCloudDetected(),
+        assertFalse(
+                RuntimeAutoConfigurePreStartup.isCloudDetected(),
                 "No cloud runtime should be detected in local test environment");
-        assertTrue(RuntimeAutoConfigurePreStartup.current().isEmpty(),
+        assertTrue(
+                RuntimeAutoConfigurePreStartup.current().isEmpty(),
                 "current() should return empty when no cloud detected");
-        assertNull(RuntimeAutoConfigurePreStartup.getDetectedProviderId(),
+        assertNull(
+                RuntimeAutoConfigurePreStartup.getDetectedProviderId(),
                 "detectedProviderId should be null when no cloud detected");
     }
 
@@ -50,4 +53,3 @@ class RuntimeAutoConfigurePreStartupTest {
         assertNotNull(result, "current() should never return null itself");
     }
 }
-

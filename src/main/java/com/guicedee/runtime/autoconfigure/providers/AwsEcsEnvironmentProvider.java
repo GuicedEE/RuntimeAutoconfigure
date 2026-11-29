@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects AWS ECS / Fargate runtime environment.
  * <p>
@@ -33,10 +32,16 @@ public class AwsEcsEnvironmentProvider extends AbstractEnvironmentProvider imple
 
     @Override
     public RuntimeEnvironment runtimeEnvironment() {
-        var serviceName = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("ECS_SERVICE_NAME", "AWS_LAMBDA_FUNCTION_NAME", "HOSTNAME"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("ECS_SERVICE_NAME", "unknown"));
+        var serviceName = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("ECS_SERVICE_NAME", "AWS_LAMBDA_FUNCTION_NAME", "HOSTNAME"),
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(
+                        "ECS_SERVICE_NAME", "unknown"));
         var taskArn = env("ECS_TASK_ARN", "");
         var cluster = env("ECS_CLUSTER", "");
-        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"), com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback("AWS_REGION", ""));
+        var region = com.guicedee.client.Environment.getSystemPropertyOrEnvironment(
+                java.util.List.of("AWS_REGION", "AWS_DEFAULT_REGION"),
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(
+                        "AWS_REGION", ""));
         var az = env("AWS_AVAILABILITY_ZONE", "");
         var hostname = env("HOSTNAME", "");
         var port = envInt("PORT", 8080);
@@ -58,8 +63,7 @@ public class AwsEcsEnvironmentProvider extends AbstractEnvironmentProvider imple
                 hostname,
                 region,
                 az,
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -72,4 +76,3 @@ public class AwsEcsEnvironmentProvider extends AbstractEnvironmentProvider imple
         return 100;
     }
 }
-

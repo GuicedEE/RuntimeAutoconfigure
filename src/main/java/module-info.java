@@ -4,7 +4,6 @@ import com.guicedee.runtime.autoconfigure.RuntimeEnvironmentProvider;
 import com.guicedee.runtime.autoconfigure.providers.*;
 
 module com.guicedee.runtime.autoconfigure {
-
     exports com.guicedee.runtime.autoconfigure;
     exports com.guicedee.runtime.autoconfigure.providers;
 
@@ -14,8 +13,8 @@ module com.guicedee.runtime.autoconfigure {
     requires io.github.classgraph;
     requires static lombok;
 
-    provides IGuicePreStartup with RuntimeAutoConfigurePreStartup;
-
+    provides IGuicePreStartup with
+            RuntimeAutoConfigurePreStartup;
     provides RuntimeEnvironmentProvider with
             AzureContainerAppsEnvironmentProvider,
             AzureAppServiceEnvironmentProvider,
@@ -34,9 +33,14 @@ module com.guicedee.runtime.autoconfigure {
 
     uses RuntimeEnvironmentProvider;
 
-    opens com.guicedee.runtime.autoconfigure to com.google.guice;
-    opens com.guicedee.runtime.autoconfigure.providers to com.google.guice;
+    opens com.guicedee.runtime.autoconfigure to
+            com.google.guice;
+    opens com.guicedee.runtime.autoconfigure.providers to
+            com.google.guice;
 
-    //tests
-    exports com.guicedee.runtime.autoconfigure.implementations to com.guicedee.runtime.autoconfigure.test, com.guicedee.vertx.servicediscovery.test, com.guicedee.service.registry.test;
+    // tests
+    exports com.guicedee.runtime.autoconfigure.implementations to
+            com.guicedee.runtime.autoconfigure.test,
+            com.guicedee.vertx.servicediscovery.test,
+            com.guicedee.service.registry.test;
 }

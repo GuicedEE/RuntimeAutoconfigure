@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects Heroku runtime environment.
  * <p>
@@ -59,8 +58,7 @@ public class HerokuEnvironmentProvider extends AbstractEnvironmentProvider imple
                 dyno,
                 "",
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -73,4 +71,3 @@ public class HerokuEnvironmentProvider extends AbstractEnvironmentProvider imple
         return 100;
     }
 }
-

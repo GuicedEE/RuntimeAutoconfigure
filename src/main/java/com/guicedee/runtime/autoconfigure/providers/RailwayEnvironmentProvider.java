@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects Railway runtime environment.
  * <p>
@@ -57,8 +56,7 @@ public class RailwayEnvironmentProvider extends AbstractEnvironmentProvider impl
                 replicaId,
                 env("RAILWAY_REGION", ""),
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -71,4 +69,3 @@ public class RailwayEnvironmentProvider extends AbstractEnvironmentProvider impl
         return 100;
     }
 }
-

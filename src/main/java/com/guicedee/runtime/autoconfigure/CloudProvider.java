@@ -137,4 +137,3 @@ public enum CloudProvider {
         return AUTO;
     }
 }
-

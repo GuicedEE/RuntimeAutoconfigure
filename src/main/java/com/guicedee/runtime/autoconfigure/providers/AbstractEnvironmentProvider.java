@@ -17,7 +17,8 @@ public abstract class AbstractEnvironmentProvider {
     protected static String env(String key, String defaultValue) {
         String configured = Environment.getSystemPropertyOrEnvironment(key);
         if (configured != null) return configured;
-        String annotation = com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(key, null);
+        String annotation =
+                com.guicedee.runtime.autoconfigure.implementations.PlatformAnnotationDefaults.fallback(key, null);
         return annotation == null ? defaultValue : Environment.resolveAnnotationValue(annotation);
     }
 
@@ -58,4 +59,3 @@ public abstract class AbstractEnvironmentProvider {
         }
     }
 }
-

@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects generic Kubernetes runtime environment.
  * <p>
@@ -51,17 +50,7 @@ public class KubernetesEnvironmentProvider extends AbstractEnvironmentProvider i
         ifPresent("KUBERNETES_CLUSTER", v -> extras.put("cluster", v));
 
         return new RuntimeEnvironment(
-                "kubernetes",
-                serviceName,
-                hostname,
-                hostname,
-                port,
-                "",
-                hostname,
-                "",
-                "",
-                Map.copyOf(extras)
-        );
+                "kubernetes", serviceName, hostname, hostname, port, "", hostname, "", "", Map.copyOf(extras));
     }
 
     @Override
@@ -77,7 +66,8 @@ public class KubernetesEnvironmentProvider extends AbstractEnvironmentProvider i
     private String readNamespaceFile() {
         try {
             return java.nio.file.Files.readString(
-                    java.nio.file.Path.of("/var/run/secrets/kubernetes.io/serviceaccount/namespace")).trim();
+                            java.nio.file.Path.of("/var/run/secrets/kubernetes.io/serviceaccount/namespace"))
+                    .trim();
         } catch (Exception e) {
             return "";
         }
@@ -101,4 +91,3 @@ public class KubernetesEnvironmentProvider extends AbstractEnvironmentProvider i
         return podName;
     }
 }
-

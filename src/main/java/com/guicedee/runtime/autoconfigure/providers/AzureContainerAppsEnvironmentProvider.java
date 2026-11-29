@@ -7,7 +7,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.HashMap;
 import java.util.Map;
 
-
 /**
  * Detects Azure Container Apps runtime environment.
  * <p>
@@ -27,7 +26,8 @@ import java.util.Map;
  * </ul>
  */
 @Log4j2
-public class AzureContainerAppsEnvironmentProvider extends AbstractEnvironmentProvider implements RuntimeEnvironmentProvider {
+public class AzureContainerAppsEnvironmentProvider extends AbstractEnvironmentProvider
+        implements RuntimeEnvironmentProvider {
 
     @Override
     public boolean detected() {
@@ -59,8 +59,7 @@ public class AzureContainerAppsEnvironmentProvider extends AbstractEnvironmentPr
                 replicaName,
                 env("AZURE_REGION", ""),
                 "",
-                Map.copyOf(extras)
-        );
+                Map.copyOf(extras));
     }
 
     @Override
@@ -73,4 +72,3 @@ public class AzureContainerAppsEnvironmentProvider extends AbstractEnvironmentPr
         return 100;
     }
 }
-
