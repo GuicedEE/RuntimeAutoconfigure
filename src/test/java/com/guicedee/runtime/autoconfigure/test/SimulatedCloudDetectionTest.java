@@ -5,6 +5,9 @@ import com.guicedee.client.IGuiceContext;
 import com.guicedee.runtime.autoconfigure.implementations.RuntimeAutoConfigurePreStartup;
 import com.guicedee.runtime.autoconfigure.RuntimeEnvironment;
 import org.junit.jupiter.api.*;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -98,5 +101,44 @@ class SimulatedCloudDetectionTest {
         assertEquals(
                 "happydesert-abc123.eastus.azurecontainerapps.io",
                 env.extra("dnsSuffix").orElse(""));
+    }
+
+    @Test
+    @Order(6)
+    void restartClearsDetectionAndReadsNewSettings() throws Exception {
+        var context = IGuiceContext.instance();
+        var first = RuntimeAutoConfigurePreStartup.current().orElseThrow();
+        Map<String, String> original = new HashMap<>();
+        try {
+            context.destroy();
+            assertTrue(RuntimeAutoConfigurePreStartup.current().isEmpty());
+            assertNull(RuntimeAutoConfigurePreStartup.getDetectedProviderId());
+            assertNull(RuntimeAutoConfigurePreStartup.getResolvedOptions());
+            original.put("CLOUD_RUNTIME_ENABLED", System.setProperty("CLOUD_RUNTIME_ENABLED", "false"));
+            start(context);
+            assertTrue(RuntimeAutoConfigurePreStartup.current().isEmpty());
+            context.destroy();
+
+            System.setProperty("CLOUD_RUNTIME_ENABLED", "true");
+            original.put("CLOUD_RUNTIME_SERVICE_NAME", System.setProperty("CLOUD_RUNTIME_SERVICE_NAME", "second-api"));
+            original.put("CLOUD_RUNTIME_PORT", System.setProperty("CLOUD_RUNTIME_PORT", "3001"));
+            start(context);
+            var second = RuntimeAutoConfigurePreStartup.current().orElseThrow();
+            assertNotSame(first, second);
+            assertEquals("second-api", second.serviceName());
+            assertEquals(3001, second.port());
+        } finally {
+            context.destroy();
+            original.forEach((key, value) -> {
+                if (value == null) System.clearProperty(key);
+                else System.setProperty(key, value);
+            });
+        }
+    }
+
+    private static void start(IGuiceContext context) throws Exception {
+        IGuiceContext.registerModule(SimulatedCloudDetectionTest.class);
+        context.inject();
+        context.getLoadingFinished().toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
     }
 }

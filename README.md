@@ -47,6 +47,8 @@ RuntimeAutoConfigurePreStartup.current().ifPresent(env -> {
 });
 ```
 
+GuicedEE clears the detected environment, provider and annotation defaults on destroy. The next startup reads the current inputs again. If detection is disabled or no provider detects a runtime, `current()` stays empty.
+
 ### Annotation-driven
 
 ```java

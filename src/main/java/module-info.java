@@ -1,4 +1,5 @@
 import com.guicedee.client.services.lifecycle.IGuicePreStartup;
+import com.guicedee.client.services.lifecycle.IGuicePreDestroy;
 import com.guicedee.runtime.autoconfigure.implementations.RuntimeAutoConfigurePreStartup;
 import com.guicedee.runtime.autoconfigure.RuntimeEnvironmentProvider;
 import com.guicedee.runtime.autoconfigure.providers.*;
@@ -14,6 +15,8 @@ module com.guicedee.runtime.autoconfigure {
     requires static lombok;
 
     provides IGuicePreStartup with
+            RuntimeAutoConfigurePreStartup;
+    provides IGuicePreDestroy with
             RuntimeAutoConfigurePreStartup;
     provides RuntimeEnvironmentProvider with
             AzureContainerAppsEnvironmentProvider,

@@ -2,6 +2,7 @@ package com.guicedee.runtime.autoconfigure.implementations;
 
 import com.guicedee.client.Environment;
 import com.guicedee.client.services.lifecycle.IGuicePreStartup;
+import com.guicedee.client.services.lifecycle.IGuicePreDestroy;
 import com.guicedee.runtime.autoconfigure.AwsAppRunner;
 import com.guicedee.runtime.autoconfigure.AwsEcs;
 import com.guicedee.runtime.autoconfigure.AwsElasticBeanstalk;
@@ -55,7 +56,8 @@ import java.util.ServiceLoader;
  * </pre>
  */
 @Log4j2
-public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeAutoConfigurePreStartup> {
+public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeAutoConfigurePreStartup>,
+        IGuicePreDestroy<RuntimeAutoConfigurePreStartup> {
 
     @Getter
     private static volatile RuntimeEnvironment detectedEnvironment;
@@ -318,5 +320,18 @@ public class RuntimeAutoConfigurePreStartup implements IGuicePreStartup<RuntimeA
     @Override
     public Integer sortOrder() {
         return Integer.MIN_VALUE + 50;
+    }
+
+    @Override
+    public void onDestroy() {
+        detectedEnvironment = null;
+        detectedProviderId = null;
+        resolvedOptions = null;
+        PlatformAnnotationDefaults.configure(null);
+    }
+
+    @Override
+    public Integer shutdownSortOrder() {
+        return Integer.MAX_VALUE - 50;
     }
 }
