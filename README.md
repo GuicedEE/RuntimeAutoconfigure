@@ -49,6 +49,8 @@ RuntimeAutoConfigurePreStartup.current().ifPresent(env -> {
 
 GuicedEE clears the detected environment, provider and annotation defaults on destroy. The next startup reads the current inputs again. If detection is disabled or no provider detects a runtime, `current()` stays empty.
 
+Detection reads system properties, the environment and the `.env` files through `Environment`, which loads `.env` once per JVM. A restart in the same process sees changed system properties and environment values, but not an edited `.env`. The platform annotation is found through the registered classes and packages in SPI mode and through the scan in scan mode, with the same result. Provider registration must be present as `META-INF/services` for class-path launches; a test keeps it equal to `module-info`.
+
 ### Annotation-driven
 
 ```java

@@ -4,4 +4,7 @@ open module com.guicedee.runtime.autoconfigure.test {
     requires com.google.guice;
     requires java.net.http;
     requires org.junit.jupiter;
+
+    provides com.guicedee.client.services.IGuiceDiscovery with
+            com.guicedee.runtime.autoconfigure.test.RuntimeAutoConfigureRestartProbe.Index;
 }
