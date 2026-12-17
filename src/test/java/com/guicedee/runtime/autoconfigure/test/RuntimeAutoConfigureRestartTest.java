@@ -80,7 +80,7 @@ class RuntimeAutoConfigureRestartTest {
 
     /**
      * The module path of this test run. With
-     * {@code -Dpackaged.jar=target/runtime-autoconfigure-2.7.0-SNAPSHOT.jar} the packaged artifact replaces
+     * {@code -Dpackaged.jar=target/runtime-autoconfigure-2.7.0.jar} the packaged artifact replaces
      * {@code target/classes}, so the same probe checks the JAR's descriptor and {@code META-INF/services}.
      */
     private static String path() {
