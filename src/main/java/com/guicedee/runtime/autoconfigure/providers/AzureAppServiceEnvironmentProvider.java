@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 package com.guicedee.runtime.autoconfigure.providers;
 
 import com.guicedee.runtime.autoconfigure.RuntimeEnvironment;

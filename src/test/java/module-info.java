@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 open module com.guicedee.runtime.autoconfigure.test {
     requires transitive com.guicedee.runtime.autoconfigure;
     requires com.guicedee.guicedinjection;
